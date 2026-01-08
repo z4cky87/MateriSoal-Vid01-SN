@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ringkasan Kajian + Kuis (Skor Otomatis)</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --text:#e8ecff;
+      --muted:#b9c2ff;
+      --accent:#7aa2ff;
+      --accent2:#72e6c7;
+      --danger:#ff6b6b;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(122,162,255,.25), transparent 55%),
+                  radial-gradient(900px 500px at 80% 10%, rgba(114,230,199,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    .wrap{ max-width: 1020px; margin:0 auto; padding: 18px 14px 60px; }
+    header{ display:flex; flex-direction:column; gap:10px; padding: 14px 10px 6px; }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      width:max-content; padding:6px 10px;
+      border:1px solid var(--border); border-radius:999px;
+      color:var(--muted); background: rgba(255,255,255,.04);
+      font-size:12px; letter-spacing:.2px;
+    }
+    h1{ margin:0; font-size: clamp(20px, 5.2vw, 34px); line-height:1.18; }
+    .sub{ margin:0; color:var(--muted); font-size: clamp(13px, 3.2vw, 15px); max-width: 78ch; }
+
+    .grid{ display:grid; grid-template-columns: 1fr; gap:12px; margin-top:12px; }
+    @media (min-width: 860px){ .grid{ grid-template-columns: 1fr 1fr; } .span-2{ grid-column: span 2; } }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .head{
+      padding: 12px 12px 10px;
+      border-bottom: 1px solid var(--border);
+      display:flex; align-items:flex-start; gap:12px;
+    }
+    .num{
+      width:34px; height:34px;
+      border-radius: 12px;
+      display:grid; place-items:center;
+      background: rgba(122,162,255,.18);
+      border: 1px solid rgba(122,162,255,.35);
+      color: var(--text);
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .title{ margin:0; font-size:16px; font-weight:780; line-height:1.25; }
+    .content{ padding: 12px 12px 14px; }
+    ul{ margin:0; padding-left:18px; }
+    li{ margin:8px 0; }
+
+    .quote{
+      margin-top: 12px; padding: 10px 12px;
+      border-left: 3px solid var(--accent2);
+      background: rgba(114,230,199,.08);
+      border-radius: 10px;
+    }
+    .quote small{ display:block; margin-top:6px; color:var(--muted); font-size:12px; }
+
+    footer{
+      margin-top: 14px;
+      padding: 14px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+    }
+    .footer-strong{ color: var(--text); font-weight:800; letter-spacing:.2px; }
+
+    .saw{
+      font-family: "Amiri","Noto Naskh Arabic","Scheherazade New","Times New Roman",serif;
+      display:inline-block; transform: translateY(1px);
+    }
+
+    /* Quiz */
+    .toolbar{
+      display:flex; flex-wrap:wrap; gap:10px;
+      align-items:center; justify-content:space-between;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(0,0,0,.12);
+    }
+    .btn{
+      appearance:none; border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor:pointer;
+      transition: transform .05s ease, background .2s ease, border-color .2s ease;
+    }
+    .btn:hover{ background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.18); }
+    .btn:active{ transform: scale(.99); }
+    .btn.primary{ border-color: rgba(122,162,255,.55); background: rgba(122,162,255,.14); }
+    .btn.danger{ border-color: rgba(255,107,107,.55); background: rgba(255,107,107,.12); }
+
+    .scorebox{
+      display:flex; flex-direction:column; gap:4px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255,255,255,.04);
+      min-width: 220px;
+    }
+    .scoreline{ display:flex; gap:10px; justify-content:space-between; }
+    .scoreline b{ color:var(--text); }
+    .muted{ color:var(--muted); }
+
+    .q{
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .q:first-of-type{ border-top: none; }
+    .q h3{
+      margin:0 0 10px;
+      font-size: 15px;
+      line-height:1.35;
+    }
+    .opts{
+      display:grid;
+      gap:10px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 720px){ .opts{ grid-template-columns: 1fr 1fr; } }
+
+    .opt{
+      border:1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,.03);
+      padding: 10px 10px;
+      display:flex; gap:10px; align-items:flex-start;
+      cursor:pointer;
+      user-select:none;
+    }
+    .opt input{ margin-top: 2px; }
+    .tag{
+      display:inline-block; font-weight:800;
+      width: 22px; height: 22px;
+      border-radius: 8px;
+      background: rgba(122,162,255,.16);
+      border: 1px solid rgba(122,162,255,.35);
+      text-align:center; line-height:20px;
+      flex: 0 0 auto;
+    }
+
+    .result{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+    }
+    .result.good{ border-color: rgba(114,230,199,.45); background: rgba(114,230,199,.09); }
+    .result.bad{ border-color: rgba(255,107,107,.45); background: rgba(255,107,107,.09); }
+
+    details{
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,.03);
+      overflow:hidden;
+    }
+    details summary{
+      cursor:pointer;
+      padding: 12px;
+      font-weight: 800;
+      color: var(--text);
+      list-style: none;
+    }
+    details summary::-webkit-details-marker{ display:none; }
+    .keys{ padding: 0 12px 12px; color: var(--muted); }
+    .keys ol{ margin: 0; padding-left: 18px; }
+    .keys li{ margin: 6px 0; }
+
+    @media (max-width: 420px){
+      .wrap{ padding: 14px 10px 46px; }
+      .head{ padding: 11px 11px 9px; }
+      .content{ padding: 11px 11px 13px; }
+      .num{ width:32px; height:32px; border-radius:11px; }
+      ul{ padding-left:16px; }
+      .scorebox{ min-width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">📚 Ringkasan Kajian + Kuis</div>
+      <h1>Ringkasan Kajian – Kondisi Jazirah Arab &amp; Peristiwa Tahun Gajah</h1>
+      <p class="sub">
+        Termasuk kuis pilihan ganda A/B/C/D dengan skor otomatis.
+        Nabi Muhammad <span class="saw" aria-label="shalallahu alaihi wasallam">ﷺ</span>
+      </p>
+    </header>
+
+    <!-- RINGKASAN -->
+    <main class="grid">
+      <section class="card">
+        <div class="head">
+          <div class="num">1</div>
+          <h2 class="title">Kondisi Jazirah Arab Sebelum Nabi <span class="saw">ﷺ</span> Diutus</h2>
+        </div>
+        <div class="content">
+          <ul>
+            <li>Rusak secara akidah dan moral: kesyirikan, judi, khamar, perzinaan.</li>
+            <li>Tradisi keji: membunuh anak perempuan (dikubur hidup-hidup) karena malu dan dianggap beban.</li>
+          </ul>
+          <div class="quote">
+            “Dan apabila bayi perempuan yang dikubur hidup-hidup ditanya, karena dosa apa ia dibunuh.”
+            <small>Makna ayat tentang al-maw’udah (QS. At-Takwir: 8–9).</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <div class="num">2</div>
+          <h2 class="title">Jahiliah Modern</h2>
+        </div>
+        <div class="content">
+          <ul>
+            <li>Sikap membenci anak perempuan masih ada sampai sekarang (walau tidak dibunuh).</li>
+            <li>Islam memuliakan anak laki-laki dan perempuan sama mulianya.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <div class="num">3</div>
+          <h2 class="title">Takut Miskin hingga Tak Mau Punya Anak</h2>
+        </div>
+        <div class="content">
+          <ul>
+            <li>Dilarang takut punya anak karena takut tidak mampu menafkahi.</li>
+          </ul>
+          <div class="quote">
+            “Janganlah kalian membunuh anak-anak kalian karena takut miskin. Kami memberi rezeki kepada mereka dan kepada kalian.”
+            <small>Makna ayat (QS. Al-Isra’: 31).</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <div class="num">4</div>
+          <h2 class="title">Mudah Perang &amp; Rusak Moral</h2>
+        </div>
+        <div class="content">
+          <ul>
+            <li>Perang besar karena hal sepele (onta, pacuan kuda, dll).</li>
+            <li>Contoh: Harbul Basus dan Dahis wal Ghabra’.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <div class="num">5</div>
+          <h2 class="title">Akhlak Mulia yang Masih Tersisa</h2>
+        </div>
+        <div class="content">
+          <ul>
+            <li>Memuliakan tamu, keberanian, setia kawan, kedermawanan.</li>
+            <li>Namun amal tidak bermanfaat tanpa tauhid (bagi yang meninggal dalam syirik).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <div class="num">6</div>
+          <h2 class="title">Kondisi Romawi &amp; Persia</h2>
+        </div>
+        <div class="content">
+          <ul>
+            <li>Romawi: perbudakan brutal, arena gladiator, zina merajalela.</li>
+            <li>Persia: pernikahan sesama mahram.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card span-2">
+        <div class="head">
+          <div class="num">7</div>
+          <h2 class="title">Peristiwa Tahun Gajah</h2>
+        </div>
+        <div class="content">
+          <ul>
+            <li>Abraha membangun gereja Al-Qullays untuk menyaingi Ka’bah.</li>
+            <li>Pasukan bergajah hendak menghancurkan Ka’bah.</li>
+            <li>Abdul Muthalib: “Aku pemilik unta, Ka’bah punya Pemilik yang akan menjaganya.”</li>
+            <li>Gajah utama (Mahmud) tidak mau melangkah menuju Ka’bah.</li>
+            <li>Allah mengirim burung ababil melempari batu panas → pasukan hancur (QS. Al-Fil).</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- QUIZ -->
+    <section class="card" style="margin-top:12px">
+      <div class="head">
+        <div class="num">Q</div>
+        <h2 class="title">Kuis Pilihan Ganda (A/B/C/D) + Skor Otomatis</h2>
+      </div>
+
+      <div class="content" style="padding-bottom:0">
+        <p class="muted" style="margin:0">
+          Pilih jawaban, lalu tekan <b>Cek Skor</b>. Anda bisa <b>Reset</b> untuk mengulang.
+        </p>
+      </div>
+
+      <div id="quiz">
+        <!-- Q1 -->
+        <div class="q" data-answer="b">
+          <h3>1) Salah satu tradisi jahiliah yang sangat keji terhadap anak perempuan adalah…</h3>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q1" value="a"><span class="tag">A</span> Mengajarkan berenang sejak kecil</label>
+            <label class="opt"><input type="radio" name="q1" value="b"><span class="tag">B</span> Mengubur hidup-hidup karena malu</label>
+            <label class="opt"><input type="radio" name="q1" value="c"><span class="tag">C</span> Memberi mahar besar kepada anak perempuan</label>
+            <label class="opt"><input type="radio" name="q1" value="d"><span class="tag">D</span> Menjadikan anak perempuan pemimpin kabilah</label>
+          </div>
+          <div class="result" hidden></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="q" data-answer="c">
+          <h3>2) Dalam ringkasan, “jahiliah modern” dicontohkan dengan…</h3>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q2" value="a"><span class="tag">A</span> Mengajari anak laki-laki bekerja sejak kecil</label>
+            <label class="opt"><input type="radio" name="q2" value="b"><span class="tag">B</span> Mengadakan walimah sederhana</label>
+            <label class="opt"><input type="radio" name="q2" value="c"><span class="tag">C</span> Kecewa saat tahu janin perempuan lalu buruk pada istri</label>
+            <label class="opt"><input type="radio" name="q2" value="d"><span class="tag">D</span> Menjamu tamu dengan kambing terakhir</label>
+          </div>
+          <div class="result" hidden></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="q" data-answer="a">
+          <h3>3) Ayat yang melarang membunuh anak karena takut miskin (maknanya) menegaskan bahwa…</h3>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q3" value="a"><span class="tag">A</span> Allah yang memberi rezeki kepada anak dan orang tua</label>
+            <label class="opt"><input type="radio" name="q3" value="b"><span class="tag">B</span> Anak perempuan hanya membawa beban</label>
+            <label class="opt"><input type="radio" name="q3" value="c"><span class="tag">C</span> Rezeki hanya datang jika tidak punya anak</label>
+            <label class="opt"><input type="radio" name="q3" value="d"><span class="tag">D</span> Wajib menunda kelahiran dalam semua kondisi</label>
+          </div>
+          <div class="result" hidden></div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="q" data-answer="d">
+          <h3>4) Contoh perang besar di masa jahiliah yang dipicu perkara sepele adalah…</h3>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q4" value="a"><span class="tag">A</span> Perang Hunain dan Tabuk</label>
+            <label class="opt"><input type="radio" name="q4" value="b"><span class="tag">B</span> Perang Yamamah</label>
+            <label class="opt"><input type="radio" name="q4" value="c"><span class="tag">C</span> Perang Qadisiyah</label>
+            <label class="opt"><input type="radio" name="q4" value="d"><span class="tag">D</span> Harbul Basus &amp; Dahis wal Ghabra’</label>
+          </div>
+          <div class="result" hidden></div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="q" data-answer="b">
+          <h3>5) Abraha membangun gereja Al-Qullays dengan tujuan utama…</h3>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q5" value="a"><span class="tag">A</span> Menjadi tempat wukuf di Arafah</label>
+            <label class="opt"><input type="radio" name="q5" value="b"><span class="tag">B</span> Menyaingi Ka’bah dan mengalihkan perhatian orang Arab</label>
+            <label class="opt"><input type="radio" name="q5" value="c"><span class="tag">C</span> Mengajarkan manasik haji yang benar</label>
+            <label class="opt"><input type="radio" name="q5" value="d"><span class="tag">D</span> Menyatukan Romawi Barat dan Timur</label>
+          </div>
+          <div class="result" hidden></div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="q" data-answer="a">
+          <h3>6) Sikap Abdul Muthalib saat bertemu Abraha adalah…</h3>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q6" value="a"><span class="tag">A</span> Meminta unta dikembalikan dan menyerahkan Ka’bah kepada Pemiliknya</label>
+            <label class="opt"><input type="radio" name="q6" value="b"><span class="tag">B</span> Menantang duel satu lawan satu</label>
+            <label class="opt"><input type="radio" name="q6" value="c"><span class="tag">C</span> Menawarkan harta untuk membeli pasukan bergajah</label>
+            <label class="opt"><input type="radio" name="q6" value="d"><span class="tag">D</span> Menyetujui Ka’bah dihancurkan asal damai</label>
+          </div>
+          <div class="result" hidden></div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="q" data-answer="c">
+          <h3>7) Yang terjadi ketika pasukan bergajah mendekati Ka’bah adalah…</h3>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q7" value="a"><span class="tag">A</span> Ka’bah dipindahkan ke Yaman</label>
+            <label class="opt"><input type="radio" name="q7" value="b"><span class="tag">B</span> Ka’bah dibakar oleh pasukan</label>
+            <label class="opt"><input type="radio" name="q7" value="c"><span class="tag">C</span> Gajah utama tidak mau maju, lalu Allah kirim burung ababil</label>
+            <label class="opt"><input type="radio" name="q7" value="d"><span class="tag">D</span> Pasukan menang tanpa perlawanan</label>
+          </div>
+          <div class="result" hidden></div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="q" data-answer="d">
+          <h3>8) Hikmah yang disebutkan dari Peristiwa Tahun Gajah adalah…</h3>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q8" value="a"><span class="tag">A</span> Agar Quraisy berhenti berdagang</label>
+            <label class="opt"><input type="radio" name="q8" value="b"><span class="tag">B</span> Agar semua kabilah pindah ke Romawi</label>
+            <label class="opt"><input type="radio" name="q8" value="c"><span class="tag">C</span> Agar haji dihapus dari Jazirah Arab</label>
+            <label class="opt"><input type="radio" name="q8" value="d"><span class="tag">D</span> Allah mengangkat kehormatan Quraisy karena akan lahir Nabi <span class="saw">ﷺ</span></label>
+          </div>
+          <div class="result" hidden></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="scorebox" id="scoreBox" aria-live="polite">
+          <div class="scoreline"><span>Total Soal</span><b id="totalQ">8</b></div>
+          <div class="scoreline"><span>Benar</span><b id="correct">0</b></div>
+          <div class="scoreline"><span>Nilai</span><b id="percent">0%</b></div>
+          <div class="muted" id="note">Pilih jawaban lalu klik “Cek Skor”.</div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn primary" id="checkBtn" type="button">✅ Cek Skor</button>
+          <button class="btn" id="showWrongBtn" type="button">🔎 Tampilkan Pembahasan</button>
+          <button class="btn danger" id="resetBtn" type="button">♻️ Reset</button>
+        </div>
+      </div>
+
+      <div class="content" style="padding-top:12px">
+        <details>
+          <summary>📌 Kunci Jawaban (Klik untuk buka/tutup)</summary>
+          <div class="keys">
+            <ol>
+              <li>1) B</li>
+              <li>2) C</li>
+              <li>3) A</li>
+              <li>4) D</li>
+              <li>5) B</li>
+              <li>6) A</li>
+              <li>7) C</li>
+              <li>8) D</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-strong">PENUTUP</div>
+      <div style="margin-top:8px">
+        Allah mengutus Rasulullah <span class="saw">ﷺ</span> sebagai rahmat untuk mengeluarkan manusia
+        dari kesyirikan menuju tauhid, dan dari rusaknya akhlak menuju kemuliaan akhlak.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function(){
+      const quiz = document.getElementById('quiz');
+      const qs = Array.from(quiz.querySelectorAll('.q'));
+      const totalQ = qs.length;
+
+      const totalEl = document.getElementById('totalQ');
+      const correctEl = document.getElementById('correct');
+      const percentEl = document.getElementById('percent');
+      const noteEl = document.getElementById('note');
+
+      const checkBtn = document.getElementById('checkBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const showWrongBtn = document.getElementById('showWrongBtn');
+
+      totalEl.textContent = totalQ;
+
+      function getSelected(q){
+        const name = q.querySelector('input[type="radio"]').name;
+        const checked = q.querySelector(`input[name="${name}"]:checked`);
+        return checked ? checked.value : null;
+      }
+
+      function setResult(q, ok, selected, answer){
+        const box = q.querySelector('.result');
+        box.hidden = false;
+        box.classList.remove('good','bad');
+
+        if(selected === null){
+          box.classList.add('bad');
+          box.textContent = `Belum dijawab. Jawaban benar: ${answer.toUpperCase()}`;
+          return;
+        }
+
+        if(ok){
+          box.classList.add('good');
+          box.textContent = `✅ Benar! Jawaban: ${answer.toUpperCase()}`;
+        }else{
+          box.classList.add('bad');
+          box.textContent = `❌ Salah. Jawaban kamu: ${selected.toUpperCase()} — Jawaban benar: ${answer.toUpperCase()}`;
+        }
+      }
+
+      function clearResults(){
+        qs.forEach(q=>{
+          const box = q.querySelector('.result');
+          box.hidden = true;
+          box.classList.remove('good','bad');
+          box.textContent = '';
+        });
+      }
+
+      function computeScore(showDetails=false){
+        let correct = 0;
+        let answered = 0;
+
+        qs.forEach(q=>{
+          const ans = (q.dataset.answer || '').toLowerCase();
+          const sel = getSelected(q);
+          if(sel !== null) answered++;
+          const ok = sel === ans;
+
+          if(ok) correct++;
+
+          if(showDetails){
+            setResult(q, ok, sel, ans);
+          }else{
+            // Only show results for answered questions? keep hidden until showDetails
+            // no-op
+          }
+        });
+
+        const pct = Math.round((correct / totalQ) * 100);
+
+        correctEl.textContent = correct;
+        percentEl.textContent = pct + '%';
+
+        if(answered === 0){
+          noteEl.textContent = 'Belum ada jawaban dipilih.';
+        }else if(answered < totalQ){
+          noteEl.textContent = `Sudah dijawab: ${answered}/${totalQ}. Lengkapi agar nilai maksimal.`;
+        }else{
+          // Simple feedback
+          if(pct >= 90) noteEl.textContent = 'MasyaAllah, nilai sangat bagus!';
+          else if(pct >= 70) noteEl.textContent = 'Bagus. Tinggal rapikan yang masih salah.';
+          else noteEl.textContent = 'Ayo ulangi ringkasan lalu coba lagi.';
+        }
+      }
+
+      checkBtn.addEventListener('click', ()=> {
+        clearResults();
+        computeScore(false);
+      });
+
+      showWrongBtn.addEventListener('click', ()=> {
+        computeScore(true);
+        // scroll a bit to first visible result (mobile-friendly)
+        const first = quiz.querySelector('.result:not([hidden])');
+        if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+      });
+
+      resetBtn.addEventListener('click', ()=> {
+        qs.forEach(q=>{
+          const radios = q.querySelectorAll('input[type="radio"]');
+          radios.forEach(r=> r.checked = false);
+        });
+        clearResults();
+        correctEl.textContent = '0';
+        percentEl.textContent = '0%';
+        noteEl.textContent = 'Pilih jawaban lalu klik “Cek Skor”.';
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+
+      // Optional: live update score count of answered (without revealing correctness)
+      quiz.addEventListener('change', ()=>{
+        const answered = qs.reduce((n,q)=> n + (getSelected(q) ? 1 : 0), 0);
+        noteEl.textContent = `Terpilih: ${answered}/${totalQ}.`;
+      });
+    })();
+  </script>
+</body>
+</html>
